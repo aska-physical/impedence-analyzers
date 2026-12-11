@@ -16,7 +16,7 @@ Prepared per the Aska group ethos (*capture numerical solver lessons, exact phys
 - [`results/certificate.json`](results/certificate.json) — Committed clinical BIA & structural NDT certificates.
 - Note on repo slug: The GitHub repository slug is spelled `aska-physical/impedence-analyzers` (with `e`); preserve exact URLs when cross-linking.
 
-## 3. Next-Agent Build Queue (Ready to Claim)
+## 3. Build queue and model status
 
 1. **Issue #1 — AD5940 / STM32 embedded C fixed-point port & driven-shield AFE schematic:** Port `fit_cole_with_artifact_gate()` to C99 (`float32`/`float64`) and design the triaxial active-guard buffer stage around Analog Devices AD5940 (`5 kHz – 600 kHz` 7-point sweep in `< 18 ms`).
-2. **Issue #2 — Finite-thickness two-layer concrete-epoxy Green's function correction:** Extend `square_tetrapolar_cell_constant()` from homogeneous half-space to a finite epoxy layer ($h_{\text{epoxy}} = 1.5\text{ mm}$) over concrete substrate using image series from [`Foundation-0/point-charges`](https://github.com/Foundation-0/point-charges) so [`aska-physical/cfrp-truss`](https://github.com/aska-physical/cfrp-truss) bondline thickness variations are calibrated out.
+2. **Issue #2 — Two-layer square probe.** [The DC calibration checker](studies/kelvin/README.md) now covers a finite epoxy layer over a conducting half-space, including the 1.5 mm example and thickness intervals. The correction needs an independently supplied resistivity ratio. Measurements on actual bondlines and validation at the sweep frequencies remain open.

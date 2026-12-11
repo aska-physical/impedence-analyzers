@@ -1,0 +1,7 @@
+name = "kelvin"
+version = "0.1.0"
+defaultTargets = ["Kelvin"]
+
+[[lean_lib]]
+name = "Kelvin"
+roots = ["Kelvin", "Patch"]
