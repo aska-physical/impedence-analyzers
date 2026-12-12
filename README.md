@@ -30,6 +30,13 @@ In [`Foundation-0/nhanes-bioimpedance`](https://github.com/Foundation-0/nhanes-b
 python3 verify.py
 ```
 
+For a conducting substrate, [the two-layer DC checker](studies/kelvin/README.md)
+encloses the top-layer cell constant and transfer resistance using signed
+images and exact rational bounds. In the illustrative 25 mm square with
+300 Ω m epoxy over 100 Ω m concrete, the corrected constant stays within
+797–800 mm for any uniform thickness from 1.4 to 1.6 mm. These are model
+inputs and bounds. The AC fit and clinical checks remain separate.
+
 ## `aska-physical` Ecosystem & Upstream Lineage
 
 | Repository | Role in Physical Stack | Upstream `Foundation-0` Lineage |

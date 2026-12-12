@@ -49,6 +49,13 @@ def _test_env() -> dict[str, str]:
     return env
 
 
+def _duplicate_version(raw: bytes) -> bytes:
+    key = b'"certificate_version":'
+    if raw.count(key) != 1:
+        raise ValueError("expected one version field to duplicate")
+    return raw.replace(key, key + b' "0.0.0",\n  ' + key, 1)
+
+
 class TestImpedenceNanAndZoneBHardening(unittest.TestCase):
     def test_zero_bare_asserts_and_zero_builtin_maxmin_in_verify(self) -> None:
         tree = ast.parse((ROOT / "verify.py").read_text(encoding="utf-8"))
@@ -227,7 +234,7 @@ class TestImpedenceNanAndZoneBHardening(unittest.TestCase):
 
             # ZB07 duplicate JSON key
             zb07 = root / "zb07.json"
-            zb07.write_bytes(cert_bytes.replace(b'"certificate_version": "1.0.0",', b'"certificate_version": "0.0.0",\n  "certificate_version": "1.0.0",', 1))
+            zb07.write_bytes(_duplicate_version(cert_bytes))
             self.assertFalse(verify.verify_canonical_cert_bytes(zb07, cert_bytes)[0])
 
             # ZB08 int-as-float / formatting drift
@@ -356,10 +363,14 @@ class TestImpedenceNanAndZoneBHardening(unittest.TestCase):
             cert_path.rmdir()
 
             # 3. Raw payloads: ZB03, ZB06, ZB07, ZB10, ZB16_utf8, ZB16_trunc
+            changed = json.loads(orig_bytes)
+            band = changed["square_patch_two_layer_dc_model"]["scaled_D"]
+            band[1] = str(int(band[1]) - 1)
             payloads = {
+                "two_layer_inward_one_tick": verify.render_certificate_bytes(changed),
                 "ZB03_5000digit": ('{"x":' + "9" * 5000 + "}\n").encode("utf-8"),
                 "ZB06_bool_int": orig_bytes.replace(b"false", b"0", 1),
-                "ZB07_dup_key": orig_bytes.replace(b'"certificate_version": "1.0.0",', b'"certificate_version": "0.0.0",\n  "certificate_version": "1.0.0",', 1),
+                "ZB07_dup_key": _duplicate_version(orig_bytes),
                 "ZB10_crlf": orig_bytes.replace(b"\n", b"\r\n"),
                 "ZB16_utf8": b"\xff\xfe\x00\n",
                 "ZB16_trunc": b'{"broken": ',

@@ -11,12 +11,20 @@ import math
 import os
 import stat
 import sys
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
+# Isolated execution omits the script directory. Load the sibling exact kernel.
+sys.path.insert(0, str(ROOT))
+try:
+    from kelvin import square_tetrapolar_two_layer_cell_constant
+finally:
+    sys.path.pop(0)
+
 CERT_PATH = ROOT / "results" / "certificate.json"
 MAX_CERT_BYTES = 1_048_576
 _EXACT_PATH_TYPE = type(Path("."))
@@ -642,6 +650,11 @@ def run_verification() -> dict[str, Any]:
         f"sparse 7-freq Fisher conditioning degraded >= 25%: cond_7={cond_7:.3f}, cond_50={cond_50:.3f}",
     )
 
+    # Issue #2, illustrative DC resistivities in Ω m. Keep this independent of the AC fit.
+    side, epoxy = Fraction(1, 40), Fraction(3, 2000)
+    top, base, images = 300, 100, 160
+    layered = square_tetrapolar_two_layer_cell_constant(side, epoxy, top, base, images=images, bits=128)
+
     k_sq_25mm = square_tetrapolar_cell_constant(0.025)
     k_slab_2mm = square_tetrapolar_slab_cell_constant(0.025, 0.002)
     k_sheet_2mm_asymp = (2.0 * math.pi * 0.002) / math.log(2.0)
@@ -661,6 +674,13 @@ def run_verification() -> dict[str, Any]:
             "rejected": bool(J_single_50k.shape == (2, 4) and single_freq_rank < 4),
         },
         {"control": "sparse_7freq_sweep_degrades_conditioning_over_25pct", "rejected": cond_7 / cond_50 < 1.25},
+        {
+            "control": "homogeneous_patch_infers_top_resistivity_within_50pct",
+            "rejected": (
+                layered.half_space_bias[1] < Fraction(1, 2)
+                and layered.classify(Fraction(798, 1000), Fraction(799, 1000)) == "INSIDE"
+            ),
+        },
         {"control": "square_patch_cell_constant_equals_linear_wenner_2pi_a", "rejected": abs(k_sq_25mm - 2.0 * math.pi * 0.025) > 0.05},
         {
             "control": "series_contact_resistance_separates_from_bulk_R_without_4wire_kelvin",
@@ -676,7 +696,7 @@ def run_verification() -> dict[str, Any]:
 
     return {
         "repository": "aska-physical/impedence-analyzers",
-        "certificate_version": "1.0.0",
+        "certificate_version": "1.1.0",
         "clinical_bia_7freq_guarded": fit_clin_ok,
         "legacy_hook_mismatch_corrupted": fit_clin_corrupt,
         "legacy_unguarded_45pF_shunt_corrupted": fit_clin_shunt,
@@ -688,6 +708,18 @@ def run_verification() -> dict[str, Any]:
             "rel_rms_residual_pct": fit_two_wire["rel_rms_residual_pct"],
         },
         "structural_ndt_7freq_guarded": fit_ndt_ok,
+        "square_patch_two_layer_dc_model": {
+            "side_m": str(side),
+            "thickness_m": str(epoxy),
+            "rho_top_ohm_m": top,
+            "rho_base_ohm_m": base,
+            "images": images,
+            "scale": str(layered.scale),
+            "scaled_D": list(map(str, layered.scaled_d)),
+            "K_top_m": list(map(str, layered.k_m)),
+            "R_ohm": list(map(str, layered.resistance_ohm)),
+            "homogeneous_inferred_over_top": list(map(str, layered.half_space_bias)),
+        },
         "sparse_vs_50freq_efficiency": {
             "cond_50freq": round(cond_50, 3),
             "cond_7freq": round(cond_7, 3),
