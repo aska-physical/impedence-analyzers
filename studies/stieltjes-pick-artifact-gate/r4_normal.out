@@ -1,0 +1,134 @@
+== PART 1: circuit equivalence, invariants, unidentifiability ==
+[SYMPY] T1 nodal elimination: Z_app = Zm/(A B + Zm(Y_L A + Y_S B)), A=1+Y_S*Sum_i, B=1+Y_L*Sum_v
+[SYMPY] T1 error floor: Z_app/Zm - 1 = -(Y_S Sum_i + Y_L Sum_v + Zm(Y_L+Y_S)) + O(Y^2)
+[SYMPY] T1 CMRR floor (Y=0): Z_app = Zm + (Zc4 + Zb + Zm/2)/CMRR, contact enters at zeroth order
+  leakage |Z_app/Zm - 1|, Zm=50, Sum_i=Sum_v=1000 ohm, C_S=C_L=20 pF, Z_in=10 Mohm:
+    f=10 kHz   |err|=0.264 %   |Zm-only err (contacts=0)|=0.013 %
+    f=100 kHz  |err|=2.638 %   |Zm-only err (contacts=0)|=0.126 %
+    f=1 MHz    |err|=25.991 %   |Zm-only err (contacts=0)|=1.257 %
+    f=5 MHz    |err|=96.753 %   |Zm-only err (contacts=0)|=6.271 %
+[EXACT] T2 W_ij = t_i t_j K_ij (i!=j), t=1/(1+y Zc), K=(Y_b+diag(y t))^-1: 6 random 8-node networks
+[EXACT] T2 chi1=M12 M34/(M14 M32), chi2=M13 M24/(M14 M23) and cyclic reciprocity cancel all t_i, g_i, h_j identically
+[EXACT] T2 known shunt => (W^-1 - Y)^-1 = Z_B + diag(Zc): off-diagonals contact-free exactly
+[EXACT] T3 gauge: every wrong shunt y' reproduces the full n-port W exactly (any number of port swaps)
+[EXACT] T2 Z12,34 + Z23,14 + Z31,24 = 0 for the loaded W too (blind to Zc and C_p)
+[SYMPY] T2 contact sensitivity: d ln t/dZc = -yhat (raw, 1st order) vs d yhat/dZc = -yhat^2 (cross-ratio, 2nd order)
+[EXACT] T2 completeness: exactly n(n-3)/2 signal cross-ratios + (n-1)(n-2)/2 reciprocity checks, n=3..7
+[NEGCTL] T2 obstruction: 3 ports + reference (tetrapolar) has ZERO contact/gain-free signal invariants; need 4 + reference
+  exact Jacobian rank, unknowns (R0,Rinf,tau,C_p,Sum_i,Sum_v), K=1..5 frequencies:
+    Kelvin only [2, 4, 5, 5, 5] | + reciprocal swap [2, 4, 5, 5, 5] | + drive-port V/I [4, 6, 6, 6, 6] | Kelvin, C_p calibrated (5 unknowns) [2, 4, 5, 5, 5]
+[EXACT] T3 Kelvin config saturates at rank 5 < 6 for all K; the reciprocal source/sense swap adds rank 0
+[EXACT] T3 minimum repair: drive-port reading + K>=2 (rank 6), or open-lead C_p calibration + K>=3 (rank 5 of 5)
+[SYMPY] T3 Z_app(s) has exactly 5 coefficients (R0, Rinf*tau, d1, d2, d3) for 6 unknowns: 1-dim fibre at ALL frequencies
+[EXACT] T3 explicit all-positive twins: (tau,Rinf,C_p,Sum_i,Sum_v)=(26,1/13,1,22,2) and (4,1/2,2,11,6), R0=6, IDENTICAL Z_app(s)
+[EXACT] T3 the drive-port reading separates the twins
+== PART 2: realizability certificates ==
+[SYMPY] T5 Pick kernels on s=i*omega reduce to the implemented P1, P2
+[SYMPY] T5 each relaxation atom 1/(s+t) contributes the PSD rank-one terms v v* and t v v*
+[EXACT] T4 PR vacuity: wild data (3+40i, 90-7i, 1+60i) has an exact passive RLC interpolant (resonator width 2^-4)
+[NEGCTL] T4 the same data is rejected by the Stieltjes (RC) certificate
+    passive 1-Debye            PSD: yes  rank(P1,P2)=(1,2)
+    passive 3-branch Voigt     PSD: yes  rank(P1,P2)=(3,4)
+    passive 7-branch Maxwell   PSD: yes  rank(P1,P2)=(6,6)
+    passive blocking C (1/sC)  PSD: yes  rank(P1,P2)=(2,2)
+    passive Cole-Cole a=1/2    PSD: yes  rank(P1,P2)=(6,6)
+    passive Warburg-Randles    PSD: yes  rank(P1,P2)=(6,6)
+    passive R only             PSD: yes  rank(P1,P2)=(0,1)
+[EXACT] T5 all 7 valid passive families pass; Debye ranks equal the number of branches
+[EXACT] T5 300/300 random passive networks accepted; LDL* = all-principal-minors (cofactor) decision on 600 matrices (196 non-PSD)
+[NEGCTL] T5 +10% spike: explicit dual witness x*P1x = -0.324763 < 0 (order-3 minor)
+[NEGCTL] T6 BLIND SPOT: active branch -8/(1+s) masked by a passive +11/(1+s) is accepted (net network is passive)
+[NEGCTL] T5 all 7 artifact controls fail: inductive hook L_s, active branch -14/(1+s), EMI at one line, motion spike +10%, swapped polarity, conjugated phase, super-Debye a=3/2
+[NEGCTL] T6 BLIND SPOT: 1/(1/Z + s C_p) passes for every C_p tried (28 cases); 2-terminal roll-off is itself passive RC
+[SYMPY] T6 tetrapolar leak: Re(1/Z_app) = 1/R - omega^2 C_p^2 (Si Sv + R(Si+Sv))/R strictly decreases iff contact x C_p > 0
+[NEGCTL] T6 resistive sample: K=2 samples reject contact x C_p leakage for C_p down to 1e-6, accept C_p with zero contact
+== PART 2b (K=4): exact detection thresholds, Cole-Cole alpha=1/2, Rinf=20, R0=50, omega*tau=2 m^2 ==
+  omega_max L*/R0 = 2.21645 % (P2 also accepts at L*: yes, bound attained);  active branch r*/R0 = 13.91703 %
+[EXACT] T8 K=4: L_s passes only if L <= 1/(1^T P1^-1 1); active pole -r/(s+t) passes iff r <= min(1/(v*P1^-1v), 1/(t v*P2^-1v))
+  smallest certified artifact (percent) vs noise radius eps (percent of R0); upper end of exact dyadic bracket
+    K  eps%    spike+  spike-  EMI(i)  omega_max*L_s/R0  active r/R0  common gain drift
+    4  0.00   2.7822  2.1394  0.9676  2.2165  13.9175  undetectable
+    4  0.01   3.3434  2.7230  1.2550  2.6391  15.3938  undetectable
+    4  0.10   7.4242  6.5098  3.1605  4.6469  20.8908  undetectable
+    4  1.00   27.5391  23.8487  11.8832  12.7357  31.5765  undetectable
+== PART 2b (K=6): exact detection thresholds, Cole-Cole alpha=1/2, Rinf=20, R0=50, omega*tau=2 m^2 ==
+  omega_max L*/R0 = 0.62835 % (P2 also accepts at L*: yes, bound attained);  active branch r*/R0 = 13.15766 %
+[EXACT] T8 K=6: L_s passes only if L <= 1/(1^T P1^-1 1); active pole -r/(s+t) passes iff r <= min(1/(v*P1^-1v), 1/(t v*P2^-1v))
+  smallest certified artifact (percent) vs noise radius eps (percent of R0); upper end of exact dyadic bracket
+    K  eps%    spike+  spike-  EMI(i)  omega_max*L_s/R0  active r/R0  common gain drift
+    6  0.00   1.5733  1.4444  0.3366  0.6284  13.1584  undetectable
+    6  0.01   2.9753  2.6514  0.8789  1.1288  15.8150  undetectable
+    6  0.10   8.9703  8.0769  3.1082  2.8481  20.8031  undetectable
+    6  1.00   34.7427  31.8604  12.4893  11.9160  31.4224  undetectable
+== PART 2b (K=8): exact detection thresholds, Cole-Cole alpha=1/2, Rinf=20, R0=50, omega*tau=2 m^2 ==
+  omega_max L*/R0 = 0.31758 % (P2 also accepts at L*: yes, bound attained);  active branch r*/R0 = 11.79282 %
+[EXACT] T8 K=8: L_s passes only if L <= 1/(1^T P1^-1 1); active pole -r/(s+t) passes iff r <= min(1/(v*P1^-1v), 1/(t v*P2^-1v))
+  smallest certified artifact (percent) vs noise radius eps (percent of R0); upper end of exact dyadic bracket
+    K  eps%    spike+  spike-  EMI(i)  omega_max*L_s/R0  active r/R0  common gain drift
+    8  0.00   0.9433  1.0341  0.2356  0.3176  11.7931  undetectable
+    8  0.01   3.0202  2.7746  0.9479  0.8183  16.1873  undetectable
+    8  0.10   9.8888  9.2152  3.5227  2.5589  21.8193  undetectable
+    8  1.00   38.6459  34.3246  14.5683  13.5506  33.8593  undetectable
+== PART 2c: robust margin ==
+[NEGCTL] T6 BLIND SPOT: a common gain error never leaves the cone at any eps (scale symmetry)
+[EXACT] T7 200/200 boundary-size perturbations |delta_j|=eps of rank-1 spectra accepted by the robust gate (200 fail the zero-tolerance test)
+== PART 3: optimal frequency comb ==
+[SYMPY] T9 per-frequency Fisher block in (R0,Rinf,ln tau) depends only on a=1/(1+(omega tau)^2); R0 and Rinf are orthogonal
+[SYMPY] T9 det F = dR^2 (sum a(1-a)) (K sum a^2 - (sum a)^2) = dR^2 K^3 v (m(1-m)-v)
+[SYMPY] T9 SOS certificate: 1/64 - v(m(1-m)-v) = (v-q/2)^2 + (1/4-q)(1/4+q)/4 >= 0; equality iff mean 1/2, variance 1/8
+[EXACT] T9 Chebyshev nodes a=(1+cos)/2 have mean 1/2, variance 1/8 for K=2..32 (Newton identities on T_K): comb omega_j tau = tan((2j-1)pi/(4K)) is globally D-optimal, det F = dR^2 K^3/64
+[SYMPY] T9 optimum: kappa(F) = (21+5 sqrt 17)/4 ~ 10.404; CRLB var R0 = var Rinf = 3 s^2/K, var ln tau = 16 s^2/(K dR^2)
+  relative determinant det F/(K^3/64) and condition number, dR=1, (R0,Rinf,ln tau); mu = actual tau / design tau
+    K  grid                      mu=1            mu=3            mu=10
+    4  tan-Chebyshev            1.0000 k=10.4    0.5500 k=20.2    0.0211 k=265.6 
+    4  log, 3 decades           0.5572 k=14.8    0.7269 k=13.6    0.3885 k=24.1  
+    4  linear, 0..max           0.1380 k=83.3    0.0009 k=3158.1  0.0000 k=352477.6
+    4  integer 1,3,7,25/5       0.9971 k=10.4    0.5751 k=19.9    0.0209 k=273.3 
+    6  tan-Chebyshev            1.0000 k=10.4    0.5619 k=19.3    0.0570 k=110.6 
+    6  log, 3 decades           0.7207 k=11.8    0.6605 k=15.0    0.4342 k=21.8  
+    6  linear, 0..max           0.0864 k=104.7   0.0005 k=3950.8  0.0000 k=438563.3
+    6  integer 1,2,4,7,12,38/5  0.9989 k=10.5    0.4755 k=23.7    0.0129 k=371.8 
+    8  tan-Chebyshev            1.0000 k=10.4    0.5625 k=19.3    0.0845 k=75.3  
+    8  log, 3 decades           0.7554 k=11.3    0.6765 k=14.7    0.4116 k=22.8  
+    8  linear, 0..max           0.0579 k=128.3   0.0003 k=4801.8  0.0000 k=531242.0
+    8  integer 1,2,3,5,7,11,20,61/6 0.9994 k=10.5    0.4918 k=23.1    0.0191 k=264.5 
+    12 tan-Chebyshev            1.0000 k=10.4    0.5625 k=19.3    0.1050 k=58.9  
+    12 log, 3 decades           0.7794 k=11.1    0.6881 k=14.6    0.3859 k=24.0  
+    12 linear, 0..max           0.0307 k=177.5   0.0002 k=6555.8  0.0000 k=722565.8
+[NEGCTL] T9 repeating one frequency gives det F = 0 exactly (variance 0)
+[EXACT] T10 two frequencies recover (R0,Rinf,tau) by rational closed form + 1 consistency equation, 50/50
+  known-alpha Cole-Cole (alpha=1/2) det F, omega*tau=2 m^2, x_j = tan((2j-1)pi/16) (values reported, no optimality claimed):
+    K=4 warped   omega_j tau = x_j^2         det F = 0.014727
+    K=4 unwarped omega_j tau = x_j           det F = 0.003879
+== PART 4: C99 fixed-point gate vs exact rational oracle ==
+[EXACT] T11 gcc -std=c99 -O2 -Wall -Wextra -Werror: zero diagnostics (64-bit limbs, 32-bit limbs, KMAX=4, sanitizer builds, freestanding core)
+[EXACT] T11 1307 records, 16262 output tokens incl. every pivot minor (up to 580 bits): C == rational oracle, both limb widths
+[EXACT] T11 KMAX=4 / 640-bit build agrees on 650 records; ASan+UBSan builds (64-bit K<=8, 32-bit K<=4) agree with no report
+    category (margin 1 LSB ~ noiseless; @0.1% = margin 0.1% of R0)   n  rejected  (K=2..3 | K=4..5 | K=6..8)
+    clean                               63     0        (0/18 | 0/18 | 0/27)
+    clean @0.1%                         63     0        (0/18 | 0/18 | 0/27)
+    motion spike 2-20%                  63    58        (13/18 | 18/18 | 27/27)
+    motion spike 2-20% @0.1%            63    55        (12/18 | 18/18 | 25/27)
+    EMI 1-10%                           63    57        (12/18 | 18/18 | 27/27)
+    EMI 1-10% @0.1%                     63    54        (11/18 | 16/18 | 27/27)
+    L_s hook                            63    62        (17/18 | 18/18 | 27/27)
+    L_s hook @0.1%                      63    62        (17/18 | 18/18 | 27/27)
+    active branch                       63    61        (16/18 | 18/18 | 27/27)
+    active branch @0.1%                 63    54        (15/18 | 16/18 | 23/27)
+    tetrapolar Zc*C_p leak              63    57        (15/18 | 17/18 | 25/27)
+    tetrapolar Zc*C_p leak @0.1%        63    47        (15/18 | 14/18 | 18/27)
+    2-terminal C_p (passive)            63     0        (0/18 | 0/18 | 0/27)
+    2-terminal C_p (passive) @0.1%      63     0        (0/18 | 0/18 | 0/27)
+    phase inversion                     63    63        (18/18 | 18/18 | 27/27)
+    phase inversion @0.1%               63    63        (18/18 | 18/18 | 27/27)
+    common gain drift                   63     0        (0/18 | 0/18 | 0/27)
+    common gain drift @0.1%             63     0        (0/18 | 0/18 | 0/27)
+[EXACT] T7/T11 clean passive spectra: 0/126 rejected (both margins)
+[NEGCTL] T6 blind spots confirmed in fixed point: 0/126 rejected
+[NEGCTL] T11 phase inversion rejected 63/63
+[NEGCTL] T5/T11 rank-1 integer spectra: accepted through the zero-pivot branch 4/4; a single 1-LSB error rejected 8/8 at tol=0
+[EXACT] T2/T11 reciprocity flags for reciprocal: [0] on 50/50
+[NEGCTL] T2/T11 reciprocity flags for channel gain drift: [4] on 50/50
+[NEGCTL] T2/T11 reciprocity flags for motion between swaps: [12] on 50/50
+[NEGCTL] T11 7 out-of-range records fail closed (flag 16)
+== ALL CHECKS PASSED: EXACT=24 SYMPY=12 NEGCTL=15 ==
